@@ -3,7 +3,7 @@
      sin internet, la última que se guardó.
    - Librerías externas (Excel, PDF, fuentes, foto de fondo): se guardan la primera vez para poder usarlas sin conexión.
    - Cambiar VERSION en cada publicación (también APP_VERSION en index.html). */
-const VERSION = '2026.12.10-0245';
+const VERSION = '2026.12.10-0930';
 const CORE = 'omega-core-' + VERSION;
 const EXT = 'omega-ext-v1';
 const CORE_FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',

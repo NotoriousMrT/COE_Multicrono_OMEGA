@@ -580,7 +580,7 @@ button.on-add{background:var(--olive);border-color:var(--olive);color:#101614}
 <li>Toca una zona y elige qué va ahí: en las de sensor, <b>SR</b> o <b>Lactato</b>; en las de parche, <b>IC</b> o <b>Gravimetría</b>. Puedes poner cualquier combinación. Para cambiarlo o quitarlo, vuelve a tocar la zona.</li>
 <li>Como mucho <b>2 sensores de SR y 2 de lactato</b> (el Excel tiene sitio para 2 de cada). El sensor del lado <b>izquierdo</b> del sujeto es el <b>1</b> y el del <b>derecho</b> el <b>2</b>; si los dos van en el mismo lado, el segundo que colocas toma el número libre (te avisa).</li>
 <li>De frente, el lado izquierdo del sujeto queda a la <b>derecha</b> del dibujo; de espaldas, a la izquierda. El deltoides y el brazo salen en las dos vistas: es la misma zona.</li>
-<li>Pulsa <b>✓ Colocación lista</b>. La colocación se mantiene al pulsar Reiniciar (los códigos también; el «lleno» se borra).</li>
+<li>Pulsa <b>✓ Colocación lista</b>. «Reiniciar» lo deja todo vacío para el siguiente sujeto: sin sensores, parches ni códigos.</li>
 </ul>
 <h4>Durante la prueba</h4>
 <ul>
@@ -656,7 +656,8 @@ button.on-add{background:var(--olive);border-color:var(--olive);color:#101614}
 <section id="m-guardado"><h3>11. Guardado, Reiniciar y compartir</h3>
 <ul>
 <li>Todo se <b>guarda solo</b> en el navegador mientras trabajas. Si cierras la pestaña o se apaga el ordenador, al volver a abrir el archivo sigue donde estaba.</li>
-<li><b>Reiniciar</b> (pulsa dos veces): borra el registro y los relojes. Conserva los dispositivos, los protocolos, la visita y los datos del sujeto.</li>
+<li><b>Reiniciar</b> (pulsa dos veces): deja una visita limpia: borra el registro, los relojes, la visita, el sujeto y sus datos, y los sensores y parches del mapa. Conserva los dispositivos y los protocolos.</li>
+<li>Al <b>abrir la app</b>, si no hay una sesión en marcha y lo guardado tiene más de 3 horas, empieza también con una visita limpia. Una sesión en marcha nunca se borra al abrir.</li>
 <li>Lo guardado se queda en <b>ese</b> navegador y en <b>ese</b> ordenador. Para pasar la configuración a otra persona, usa <b>Descargar con esta configuración</b> y envíale ese archivo.</li>
 <li><b>Exporta siempre el Excel al acabar</b>, antes de reiniciar.</li>
 </ul>
@@ -700,7 +701,7 @@ button.on-add{background:var(--olive);border-color:var(--olive);color:#101614}
 <script>
 const SRC_HTML='<!doctype html>\n'+document.documentElement.outerHTML;
 /* versión publicada (GitHub Pages). Cambiarla en cada actualización, igual que VERSION en sw.js */
-const APP_VERSION='2026.12.10-0245';
+const APP_VERSION='2026.12.10-0930';
 /* app instalable: el service worker guarda la app para usarla sin conexión y trae la versión nueva al abrirla con internet */
 (function(){const v=document.getElementById('appver');if(v)v.textContent='v'+APP_VERSION;
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
@@ -742,7 +743,14 @@ const OLD_DEFAULTS=['Sensor tasa de sudoración','Frecuencia cardiaca','Lactato 
 function load(){try{const r=localStorage.getItem(KEY);if(r){S=JSON.parse(r);
   const names=(S.devices||[]).map(d=>d.name);
   if(names.length===OLD_DEFAULTS.length&&names.every((n,i)=>n===OLD_DEFAULTS[i])){S.devices=defaultDevices();save()}
-  applyPresetIfNew();migrateGrav();return}}catch(e){}S=fresh()}
+  applyPresetIfNew();migrateGrav();
+  /* al abrir: si no hay una sesión corriendo y lo guardado tiene más de 3 h, se empieza una visita limpia */
+  if(!(S.session&&S.session.start!=null)&&(!S.savedAt||Date.now()-S.savedAt>3*3600e3)){S=cleanVisit();save()}
+  return}}catch(e){}S=fresh()}
+/* visita limpia: sin sujeto, sin datos, sin sensores ni parches colocados; conserva dispositivos y protocolos */
+function cleanVisit(){const keep=(S.devices||[]).map(d=>({...d,sw:{acc:0,start:null},sens:[{},{}],ploc:{}}));
+  return {session:{acc:0,start:null,first:null},devices:keep,log:[],fmt:S.fmt,visit:'',subject:'',weight:'',weightPost:'',
+    layout:S.layout,compact:S.compact,protoParams:S.protoParams,protoSegs:S.protoSegs,presetId:S.presetId,protoV:S.protoV,layoutV:S.layoutV,mdOpen:S.mdOpen,body:{}}}
 /* carriles guardados con los botones antiguos GRAV IN / GRAV OUT → un solo botón GRAV PATCH (conserva el aspecto de GRAV IN) */
 function migrateGrav(){let ch=false;(S.devices||[]).forEach(d=>{const ev=d.events||[];const iIn=ev.findIndex(x=>/^grav in$/i.test(x.trim())),iOut=ev.findIndex(x=>/^grav out$/i.test(x.trim()));
   if(iIn<0&&iOut<0)return;if(ev.some(x=>/^grav patch$/i.test(x.trim())))return;
@@ -750,7 +758,7 @@ function migrateGrav(){let ch=false;(S.devices||[]).forEach(d=>{const ev=d.event
   if(d.styles[old])d.styles['GRAV PATCH']=d.styles[old];[ev[iIn],ev[iOut]].forEach(x=>{if(x)delete d.styles[x]});
   d.events=ev.map((x,i)=>i===keep?'GRAV PATCH':x).filter((x,i)=>!(i===iIn||i===iOut)||i===keep);ch=true});
   if(ch)save()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 load();
 
 const now=()=>Date.now();
@@ -899,7 +907,7 @@ function bodySVG(view,o){o=o||{};const ed=!!o.edit,print=!!o.print,font='Arial,H
         <text x="${p.left?px+w-10:px+10}" y="${p.py-2}" text-anchor="${p.left?'end':'start'}" font-family="${font}" font-size="11" font-weight="700" fill="${ink}" class="t1">${esc(p.I.l1)}</text>
         <text x="${p.left?px+w-10:px+10}" y="${p.py+10}" text-anchor="${p.left?'end':'start'}" font-family="${font}" font-size="9.5" fill="${muted}" class="t2">${esc(p.I.l2)}</text></g>`})});
   return s+'</svg>'}
-function renderBody(){const st=$('bmStage');if(!st)return;if(bmEdit==null)bmEdit=!Object.keys(bodyMap()).length;
+function renderBody(){const st=$('bmStage');if(!st)return;if(bmEdit==null||!Object.keys(bodyMap()).length)bmEdit=bmEdit||!Object.keys(bodyMap()).length;
   const tight=BM_NARROW.matches;   /* pantallas estrechas: siluetas sin bocadillos y lista debajo */
   $('bmFront').innerHTML=bodySVG('front',{edit:bmEdit,tight});$('bmBack').innerHTML=bodySVG('back',{edit:bmEdit,tight});
   $('bmList').innerHTML=tight?['SR','LAC','GRAV','IC'].flatMap(t=>placed(t)).map(([z,v])=>{const I=zoneInfo(z);return `<button class="bm-item${bmOpen===z?' open':''}" data-zone="${z}" style="--zc:${I.T.color}"><i></i><span><b>${esc(I.l1)}</b><small>${esc(I.l2)}</small></span></button>`}).join(''):'';
@@ -1010,7 +1018,7 @@ function toggleSession(){
 }
 let resetArm=0;
 $('bReset').onclick=()=>{
-  if(now()-resetArm<3000){const keep=S.devices.map(d=>({...d,sw:{acc:0,start:null},sens:d.sens?d.sens.map(x=>{const y={...(x||{})};delete y.filled;return y}):d.sens}));S={session:{acc:0,start:null,first:null},devices:keep,log:[],fmt:S.fmt,visit:S.visit,subject:S.subject,weight:'',weightPost:'',gases:S.gases,disc:S.disc,md:S.md,test:S.test,layout:S.layout,compact:S.compact,protoParams:S.protoParams,protoSegs:S.protoSegs,presetId:S.presetId,protoV:S.protoV,layoutV:S.layoutV,mdOpen:S.mdOpen,body:S.body};bmOpen=null;$('bmPop').hidden=true;save();renderAll();toast('Sesión reiniciada');resetArm=0;$('bReset').textContent='Reiniciar';return}
+  if(now()-resetArm<3000){S=cleanVisit();bmOpen=null;bmEdit=true;$('bmPop').hidden=true;save();renderAll();toast('Sesión reiniciada');resetArm=0;$('bReset').textContent='Reiniciar';return}
   resetArm=now();$('bReset').textContent='¿Borrar todo? Pulsa otra vez';setTimeout(()=>{$('bReset').textContent='Reiniciar'},3000);
 };
 
