@@ -1,0 +1,3 @@
+COE CRONOS · OMEGA · v2026.12.10-0215
+Icono propio: reloj con forma de Omega.
+Incluye la primera versión del prototipo (mapa corporal, IC Patches, Body Map, PNG del mapa).

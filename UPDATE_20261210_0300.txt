@@ -1,2 +1,0 @@
-COE CRONOS · OMEGA · v2026.12.10-0300
-Primera versión del prototipo: mapa corporal de sensores y parches, hoja IC Patches, hoja Body Map y PNG del mapa.
