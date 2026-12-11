@@ -646,7 +646,7 @@ button.on-add{background:var(--olive);border-color:var(--olive);color:#101614}
 <tr><td>3 · Sweat Lactate</td><td>Tiempos de cada sensor, columnas para pegar la corriente y el lactato y etapa del protocolo de cada segundo. A la derecha: código, si se usó, inicio, entrada de sudor, fin incidencias por sensor y <b>Anatomical location</b>.</td></tr>
 <tr><td>4 · Blood Lactate</td><td>Hora de cada punción, concentración (ya rellena) y etapa: Pre-protocolo, Post-warmup, Escalón n, Cool down n, Reposo final.</td></tr>
 <tr><td>5 · Heart Rate</td><td>Tiempos del periodo HR, columna para pegar los bpm y etapa del protocolo de cada segundo.</td></tr>
-<tr><td>6 · Gravimetry Patches</td><td>Dos localizaciones, hasta 10 parches cada una: 10 columnas de tiempos de la localización 1 y 10 de la 2. A la derecha, una tabla por localización con inicio, fin, exposición (min), <b>Falcon PRE / POST (mg)</b> para rellenar, etapa del protocolo y <b>Location</b>. Solo la tabla de la localización 1 se vuelca a la base de datos de SR. Debajo, peso corporal pre y post del sujeto.</td></tr>
+<tr><td>6 · Gravimetry Patches</td><td>Dos localizaciones, hasta 10 parches cada una: 10 columnas de tiempos de la localización 1 y 10 de la 2. A la derecha, una tabla por localización con inicio, fin, exposición (min), <b>Falcon PRE / POST (mg)</b> para rellenar, <b>Δ weight</b> (POST − PRE, se calcula solo), etapa del protocolo y <b>Location</b>. Solo la tabla de la localización 1 se vuelca a la base de datos de SR. Debajo, peso corporal pre y post del sujeto y su diferencia (PRE − POST, se calcula sola).</td></tr>
 <tr><td>7 · Gas Analyzer</td><td>Columnas del diccionario (t_AG, VO2, VCO2, RER, VE, VE_VO2, VE_VCO2, VO2_kg, PETO2, PETCO2, RF, VTID, EE, t_CHO, CHO, t_FAT, FAT) para volcar el analizador y una celda de si se usó.</td></tr>
 <tr><td>8 · Charge</td><td>Tiempo del protocolo, velocidad (km/h) o potencia (W) de cada segundo, ya rellena según el tramo, y tramo (WU, S01…, PAUSE, CD, REC). En ciclismo, la potencia es la del protocolo Tacx del tramo de peso elegido, ya en W (rango ±5 %).</td></tr>
 <tr><td>9 · Protocol</td><td>Resumen de la prueba, <b>resumen de duración</b> por tipo de tramo (calentamiento, escalones, pausas, vuelta a la calma, reposo y total; previsto y real) y tabla de tramos con tiempos, cargas, horas UTC, punciones, parches y duración real de cada tramo.</td></tr>
@@ -704,7 +704,7 @@ button.on-add{background:var(--olive);border-color:var(--olive);color:#101614}
 <script>
 const SRC_HTML='<!doctype html>\n'+document.documentElement.outerHTML;
 /* versión publicada (GitHub Pages). Cambiarla en cada actualización, igual que VERSION en sw.js */
-const APP_VERSION='2026.12.11-1215';
+const APP_VERSION='2026.12.11-1345';
 /* app instalable: el service worker guarda la app para usarla sin conexión y trae la versión nueva al abrirla con internet */
 (function(){const v=document.getElementById('appver');if(v)v.textContent='v'+APP_VERSION;
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
@@ -1696,7 +1696,8 @@ function hojasExtra(wb){
       const c0=ws.getCell(r,sc);c0.value=`${o.rowLbl}${i+1}`;c0.font=F({bold:true});c0.border=BOX;
       const c1=ws.getCell(r,sc+1),c2=ws.getCell(r,sc+2),c3=ws.getCell(r,sc+3);[c1,c2,c3].forEach(x=>{x.border=BOX;x.alignment={horizontal:'center'};x.font=F()});
       extra.forEach((e,j)=>{const x=ws.getCell(r,sc+4+j);x.border=BOX;x.alignment={horizontal:'center'};x.numFmt=e[1];
-        if(p){x.fill=INFILL;x.font=F({color:{argb:argb(XS.inInk)}})}else x.font=F()});
+        if(e[2]){x.value={formula:e[2](r)};x.font=F({bold:true})}   /* columna calculada (Δ) */
+        else if(p){x.fill=INFILL;x.font=F({color:{argb:argb(XS.inInk)}})}else x.font=F()});
       const js=sc+4+extra.length,c4=ws.getCell(r,js),c5=ws.getCell(r,js+1);[c4,c5].forEach(x=>{x.border=BOX;x.font=F();x.alignment={horizontal:'left'}});
       if(p){c5.value=zoneEn(p.loc);const a=stageTxt(SM.at(p.t0+500)),b=stageTxt(SM.at(p.t1-500));c4.value=a===b?a:`${a} → ${b}`;
         c1.value=sec(p.t0);c2.value=sec(p.t1);c1.numFmt=c2.numFmt='hh:mm:ss';
@@ -1710,16 +1711,19 @@ function hojasExtra(wb){
    [0,1].forEach(g=>{const P=GL[g]?byLoc(GRAV,GL[g]):[];
      for(let i=0;i<GRAV_MAX;i++)cols.push({h:`Loc ${g+1} · Time Patch ${i+1} (UTC)`,vals:P[i]?segundos(P[i]):[],fmt:'hh:mm:ss',w:14});cols.push({h:'',w:3})});
    const wg=sheet('Gravimetry Patches',cols);gapCol(wg,GRAV_MAX+1);gapCol(wg,2*GRAV_MAX+2);
-   const sc=2*GRAV_MAX+3,EX=[['Falcon PRE (mg)','0.0#'],['Falcon POST (mg)','0.0#']];
-   const W=[16,12,12,13,14,14,40,32];W.forEach((w,j)=>wg.getColumn(sc+j).width=w);
+   const sc=2*GRAV_MAX+3,pre=CL(sc+4),pos=CL(sc+5);
+   const EX=[['Falcon PRE (mg)','0.0#'],['Falcon POST (mg)','0.0#'],['Δ weight (POST − PRE, mg)','0.0#',r=>`IF(AND(ISNUMBER(${pre}${r}),ISNUMBER(${pos}${r})),${pos}${r}-${pre}${r},"")`]];
+   const W=[16,12,12,13,14,14,16,40,32];W.forEach((w,j)=>wg.getColumn(sc+j).width=w);
    const nm=z=>z?`${zoneEn(z)} · ${zoneName(z)}`:'sin parches';
    patchBlock(wg,1,sc,{P:GL[0]?byLoc(GRAV,GL[0]):[],extra:EX,first:'Patch',rowLbl:'Exposure patch ',l1:true,title:`LOCATION 1 · ${nm(GL[0])} · se vuelca a la base de datos de SR`});
    patchBlock(wg,14,sc,{P:GL[1]?byLoc(GRAV,GL[1]):[],extra:EX,first:'Patch (location 2)',rowLbl:'Loc 2 · patch ',title:`LOCATION 2 · ${nm(GL[1])} · no se vuelca a la base de datos`});
    const bw=wg.getCell(27,sc);bw.value='BODY WEIGHT (sujeto)';bw.font=F({bold:true});
    [['Body weight PRE (kg)',S.weight],['Body weight POST (kg)',S.weightPost]].forEach(([l,v],i)=>{const a=wg.getCell(28+i,sc),b=wg.getCell(28+i,sc+1);a.value=l;a.font=F({bold:true});a.border=b.border=BOX;
      b.alignment={horizontal:'center'};if(v){b.value=+v;b.numFmt='0.0#';b.font=F()}else{b.fill=INFILL;b.font=F({color:{argb:argb(XS.inInk)}})}});
-   const n=wg.getCell(31,sc);n.value='Localización 1 = la que se vuelca a la base de datos de SR (en el cronómetro, «Hacer localización 1» en el parche). Cada localización numera sus parches desde P1. Falcon PRE / POST: pesos del falcon de cada parche, a mano.';
-   n.font=F({italic:true,size:9,color:{argb:argb(XS.label)}});wg.mergeCells(31,sc,31,sc+7);n.alignment={wrapText:true,vertical:'top'};wg.getRow(31).height=30}
+   {const a=wg.getCell(30,sc),b=wg.getCell(30,sc+1),c=CL(sc+1);a.value='Δ body weight (PRE − POST, kg)';a.font=F({bold:true});a.border=b.border=BOX;
+    b.value={formula:`IF(AND(ISNUMBER(${c}28),ISNUMBER(${c}29)),${c}28-${c}29,"")`};b.numFmt='0.0#';b.font=F({bold:true});b.alignment={horizontal:'center'}}
+   const n=wg.getCell(32,sc);n.value='Localización 1 = la que se vuelca a la base de datos de SR (en el cronómetro, «Hacer localización 1» en el parche). Cada localización numera sus parches desde P1. Falcon PRE / POST: pesos del falcon de cada parche, a mano; Δ se calcula solo. Δ body weight = pérdida de peso del sujeto.';
+   n.font=F({italic:true,size:9,color:{argb:argb(XS.label)}});wg.mergeCells(32,sc,32,sc+8);n.alignment={wrapText:true,vertical:'top'};wg.getRow(32).height=30}
   function icSheet(){const cols=[];
     PZ.forEach(z=>{const P=byLoc(ICP,z),Z=zoneById(z);for(let i=0;i<GRAV_MAX;i++)cols.push({h:`${Z.en} · Patch ${i+1} (UTC)`,vals:P[i]?segundos(P[i]):[],fmt:'hh:mm:ss',w:14});cols.push({h:'',w:3})});
     const wi=sheet('IC Patches',cols);PZ.forEach((z,k)=>gapCol(wi,(k+1)*(GRAV_MAX+1)));

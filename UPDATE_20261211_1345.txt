@@ -1,0 +1,3 @@
+COE CRONOS · OMEGA · v2026.12.11-1345
+- Gravimetry Patches: columna «Δ weight (POST − PRE, mg)» con fórmula en cada parche y fila «Δ body weight (PRE − POST, kg)» con fórmula.
+- (11/12) Protocol Start pone en marcha el P1 de cada zona de parche; parches por localización en Gravimetry e IC.
