@@ -1,4 +1,0 @@
-COE CRONOS · OMEGA · v2026.12.10-0930
-- Al abrir: si no hay sesión en marcha y lo guardado tiene más de 3 h, empieza una visita limpia (sin sujeto, sin sensores ni parches colocados).
-- Reiniciar deja la visita totalmente vacía, mapa corporal incluido.
-- Con el mapa vacío se entra directamente en modo colocar.

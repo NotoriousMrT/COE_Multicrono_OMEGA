@@ -1,0 +1,5 @@
+COE CRONOS · OMEGA · v2026.12.11-1215
+- Protocol Start pone en marcha a la vez el P1 de cada zona de parche colocada (gravimetría e IC).
+- Cada zona numera sus propios parches.
+- Gravimetría: máximo 2 zonas; localización 1 (se vuelca a la BD de SR) y localización 2. Excel con 10 columnas de tiempos por localización, una tabla por localización y columnas Falcon PRE / POST (mg).
+- IC Patches: 8 zonas x 10 parches, con Lactate, Chloride, Sodium y Potassium (mM).

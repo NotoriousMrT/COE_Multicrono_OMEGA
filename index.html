@@ -349,8 +349,9 @@ button.on-add{background:var(--olive);border-color:var(--olive);color:#101614}
 .pop-chips{margin:6px 0}
 .pop-incs{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0}.pop-incs .inclegend{flex-basis:100%;margin:0}
 .patchbig{width:100%;padding:16px;font-size:17px;font-weight:800;border:3px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--surface));border-radius:12px;margin:4px 0 8px}
+.pop-loc{margin:0 0 6px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pop-loc.l1{color:var(--ink);font-weight:600}
 .patchbig.on{background:var(--c);color:#fff}
-.pop-pt{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 6px}.pop-pt th{text-align:left;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);padding:3px 4px}.pop-pt td{padding:3px 4px;border-bottom:1px solid var(--line)}
+.pop-pt{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font-size:12.5px;margin:4px 0 6px}.pop-pt th{text-transform:none;letter-spacing:0;font-size:12px;position:static;padding:3px 4px}.pop-pt th:first-child,.pop-pt td:first-child{width:16%}.pop-pt th:last-child,.pop-pt td:last-child{width:14%}.pop-pt th{text-align:left;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);padding:3px 4px}.pop-pt td{padding:3px 4px;border-bottom:1px solid var(--line)}
 .lachint{font-size:12px;color:var(--muted);align-self:center;white-space:nowrap}
 .lacin.flash{outline:3px solid var(--k1)}
 #lanes[hidden]{display:none}
@@ -587,7 +588,9 @@ button.on-add{background:var(--olive);border-color:var(--olive);color:#101614}
 <li>Solo se ven las zonas ocupadas, cada una con su <b>bocadillo</b> (qué es, código, zona y estado). En el móvil, en lugar de bocadillos hay una lista debajo de las siluetas.</li>
 <li>Toca una zona o su bocadillo y se abre su dispositivo, solo para ese sensor o parche. Toca fuera o en otra zona para cerrarlo.</li>
 <li><b>Sensor</b>: <b>código</b>, botones de ese sensor (MES START / START, SWEAT IN y END), <b>💧 Sensor lleno</b> (solo SR), incidencias <b>1 · 2 · 3</b> e incidencia libre. El brazo de SR se toma de la zona.</li>
-<li><b>Parche</b>: botón grande <b>▶ Poner parche</b> / <b>■ Quitar parche</b> (con el tiempo que lleva puesto), tabla de los parches de esa zona, <b>!</b> e incidencia libre. Los parches se numeran P1, P2… por orden de colocación, contando todas las zonas: así salen en el Excel.</li>
+<li><b>Parche</b>: botón grande <b>▶ Poner parche</b> / <b>■ Quitar parche</b> (con el tiempo que lleva puesto), tabla de los parches de esa zona, <b>!</b> e incidencia libre. Cada zona numera sus propios parches (P1, P2…), porque se analizan por localización.</li>
+<li><b>Protocol Start</b> pone en marcha solo el <b>P1 de cada zona de parche colocada</b> (gravimetría e IC), en el mismo instante, para no perder exposición. Después, cada cambio de parche se marca a mano en su zona.</li>
+<li><b>Gravimetría</b>: como mucho 2 zonas. La <b>localización 1</b> es la que se vuelca a la base de datos de SR (por defecto, la primera que colocas); para cambiarla, abre el parche de la otra zona y pulsa «Hacer localización 1». Las incidencias de la localización 2 salen en el registro como «Loc 2 · INC», para que no se vuelquen.</li>
 <li>Los parches <b>IC</b> son independientes: van a su propia hoja del Excel y no van a la base de datos de sweat rate ni a ninguna gráfica.</li>
 <li><b>🧍 PNG del mapa</b> descarga el mapa con cada elemento, su número, su código y su zona. También se guarda junto al Excel.</li>
 </ul>
@@ -643,12 +646,12 @@ button.on-add{background:var(--olive);border-color:var(--olive);color:#101614}
 <tr><td>3 · Sweat Lactate</td><td>Tiempos de cada sensor, columnas para pegar la corriente y el lactato y etapa del protocolo de cada segundo. A la derecha: código, si se usó, inicio, entrada de sudor, fin incidencias por sensor y <b>Anatomical location</b>.</td></tr>
 <tr><td>4 · Blood Lactate</td><td>Hora de cada punción, concentración (ya rellena) y etapa: Pre-protocolo, Post-warmup, Escalón n, Cool down n, Reposo final.</td></tr>
 <tr><td>5 · Heart Rate</td><td>Tiempos del periodo HR, columna para pegar los bpm y etapa del protocolo de cada segundo.</td></tr>
-<tr><td>6 · Gravimetry Patches</td><td>Hasta 10 parches: tiempos de cada uno y resumen de exposición en minutos, con la etapa del protocolo al poner y al quitar cada parche y su <b>Location</b> (zona). Debajo, peso corporal pre y post del sujeto.</td></tr>
+<tr><td>6 · Gravimetry Patches</td><td>Dos localizaciones, hasta 10 parches cada una: 10 columnas de tiempos de la localización 1 y 10 de la 2. A la derecha, una tabla por localización con inicio, fin, exposición (min), <b>Falcon PRE / POST (mg)</b> para rellenar, etapa del protocolo y <b>Location</b>. Solo la tabla de la localización 1 se vuelca a la base de datos de SR. Debajo, peso corporal pre y post del sujeto.</td></tr>
 <tr><td>7 · Gas Analyzer</td><td>Columnas del diccionario (t_AG, VO2, VCO2, RER, VE, VE_VO2, VE_VCO2, VO2_kg, PETO2, PETCO2, RF, VTID, EE, t_CHO, CHO, t_FAT, FAT) para volcar el analizador y una celda de si se usó.</td></tr>
 <tr><td>8 · Charge</td><td>Tiempo del protocolo, velocidad (km/h) o potencia (W) de cada segundo, ya rellena según el tramo, y tramo (WU, S01…, PAUSE, CD, REC). En ciclismo, la potencia es la del protocolo Tacx del tramo de peso elegido, ya en W (rango ±5 %).</td></tr>
 <tr><td>9 · Protocol</td><td>Resumen de la prueba, <b>resumen de duración</b> por tipo de tramo (calentamiento, escalones, pausas, vuelta a la calma, reposo y total; previsto y real) y tabla de tramos con tiempos, cargas, horas UTC, punciones, parches y duración real de cada tramo.</td></tr>
 <tr><td>10 · COE_MD</td><td>Fila del sujeto con la codificación del diccionario, lista para el archivo madre.</td></tr>
-<tr><td>11 · IC Patches</td><td>Igual que Gravimetry Patches, para los parches IC (sin peso corporal). No la lee ningún código.</td></tr>
+<tr><td>11 · IC Patches</td><td>Las 8 zonas de parche, hasta 10 parches cada una: columnas de tiempos por zona y, a la derecha, una tabla por zona con inicio, fin, exposición y <b>Lactate, Chloride, Sodium y Potassium (mM)</b> para rellenar con los resultados del cromatógrafo. No la lee ningún código.</td></tr>
 <tr><td>12 · Body Map</td><td>Qué hay en cada zona del cuerpo: elemento, número en el Excel (SR1, S2, P3…), código, zona (inglés y español), vista, lado y horas de los parches, con la imagen del mapa. Solo informativa.</td></tr></table>
 <p class="tip">Las columnas vacías (sombreadas) son para pegar el raw data de cada aparato.</p>
 </section>
@@ -701,7 +704,7 @@ button.on-add{background:var(--olive);border-color:var(--olive);color:#101614}
 <script>
 const SRC_HTML='<!doctype html>\n'+document.documentElement.outerHTML;
 /* versión publicada (GitHub Pages). Cambiarla en cada actualización, igual que VERSION en sw.js */
-const APP_VERSION='2026.12.10-0930';
+const APP_VERSION='2026.12.11-1215';
 /* app instalable: el service worker guarda la app para usarla sin conexión y trae la versión nueva al abrirla con internet */
 (function(){const v=document.getElementById('appver');if(v)v.textContent='v'+APP_VERSION;
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
@@ -775,6 +778,7 @@ function addEntry(devId,label,note,kind,extra){
   const t=now();const dev=S.devices.find(d=>d.id===devId);
   S.log.push(Object.assign({id:uid(),t,sess:started(S.session)?el(S.session):null,devId:devId||null,devName:dev?dev.name:'Global',color:dev?dev.color:null,dev:dev&&started(dev.sw)?el(dev.sw):null,label,note:note||'',kind:kind||'evt'},extra||{}));
   if(label==='Protocol Start'||label==='End protocol')hrFollow(label,t);
+  if(label==='Protocol Start')autoPatches(t);
   save();renderLog();if(dev)renderLast(dev);
 }
 /* HR sincronizado con el protocolo: HR START / HR END se registran solos en el mismo instante que Protocol Start / End protocol */
@@ -797,7 +801,8 @@ function hrSyncToggle(d,on){d.syncProto=on;
   save();renderLog();renderLast(d);renderLanes()}
 
 /* parches (gravimetría «GRAV PATCH» e IC «IC PATCH»): en cada zona del cuerpo, cada pulsación alterna inicio / fin.
-   Los parches de todas las zonas se numeran por orden de colocación (P1, P2…), que es como salen en el Excel. */
+   Cada zona numera sus propios parches (P1, P2…), porque se analizan por localización anatómica.
+   Con «Protocol Start» arranca solo el P1 de cada zona de parche colocada que aún no tenga ninguno. */
 const GRAV='GRAV PATCH',ICP='IC PATCH',GRAV_MAX=10;
 const isGrav=l=>String(l||'').trim().toLowerCase()===GRAV.toLowerCase();
 const isIC=l=>String(l||'').trim().toLowerCase()===ICP.toLowerCase();
@@ -808,14 +813,24 @@ function patchList(lbl){const by={};patchPresses(lbl).forEach(e=>{const z=e.loc|
     if(b)out.push({loc,t0:a.t,t1:b.t,abierto:false});
     else{const fs=S.log.filter(e=>/^fin sesi/i.test(e.label)&&e.t>=a.t);const t1=fs.length?fs[fs.length-1].t:Math.max(a.t,S.log[S.log.length-1].t);
       out.push({loc,t0:a.t,t1,abierto:true,vivo:!fs.length})}}});
-  out.sort((x,y)=>x.t0-y.t0);out.forEach((p,i)=>p.k=i+1);return out}
+  const n={};out.sort((x,y)=>x.t0-y.t0);out.forEach(p=>p.k=n[p.loc]=(n[p.loc]||0)+1);return out}
+/* gravimetría: como mucho 2 zonas. La localización 1 es la que va a la base de datos de SR (por defecto, la primera colocada) */
+function gravLocs(){const Z=[];placed('GRAV').forEach(([z])=>Z.push(z));patchList(GRAV).forEach(p=>{if(p.loc&&!Z.includes(p.loc))Z.push(p.loc)});
+  if(S.gravL1&&Z.includes(S.gravL1)){Z.splice(Z.indexOf(S.gravL1),1);Z.unshift(S.gravL1)}return Z}
+/* P1 de cada zona de parche colocada, en el mismo instante que «Protocol Start» */
+function autoPatches(t){const out=[];
+  Object.entries(bodyMap()).forEach(([z,v])=>{if(v.type!=='GRAV'&&v.type!=='IC')return;const lbl=v.type==='GRAV'?GRAV:ICP;if(patchPresses(lbl,z).length)return;
+    const d=devOf(v.type);if(!d)return;if(!started(d.sw)){d.sw.start=t;renderSw(d)}
+    const e=pushAt(d,lbl,t,`${v.type==='GRAV'?'Parche':'Parche IC'} 1 · inicio · ${zoneName(z)} · auto con Protocol Start`);e.loc=z;out.push(z)});
+  if(out.length){save();renderLog();setTimeout(()=>toast(`Protocol Start: empieza el P1 de ${out.length} parche${out.length>1?'s':''}`),50)}
+  return out}
 function gravPresses(){return patchPresses(GRAV)}
 function gravPatches(){return patchList(GRAV)}
 function logEvent(d,lbl,loc){
   if(!started(d.sw)){d.sw.start=now();renderSw(d);save()}   /* el crono del dispositivo arranca con su primer evento */
   const zn=loc?' · '+zoneName(loc):'',X=loc?{loc}:undefined;
   if(isGrav(lbl)||isIC(lbl)){const tipo=isGrav(lbl)?'Parche':'Parche IC',P=patchPresses(lbl,loc||'');
-    if(P.length%2===0){const k=patchList(lbl).length+1;addEntry(d.id,lbl,`${tipo} ${k} · inicio${zn}`,undefined,X);
+    if(P.length%2===0){const k=P.length/2+1;addEntry(d.id,lbl,`${tipo} ${k} · inicio${zn}`,undefined,X);
       if(k>GRAV_MAX)toast(`${tipo} ${k}: el Excel solo tiene sitio para ${GRAV_MAX}`);else toast(`${tipo} ${k} colocado${zn}`)}
     else{const p=patchList(lbl).filter(x=>x.loc===(loc||'')&&x.abierto).at(-1),k=p?p.k:'?',m=(now()-P.at(-1).t)/60000;
       addEntry(d.id,lbl,`${tipo} ${k} · fin · ${m.toFixed(1).replace('.',',')} min${zn}`,undefined,X);toast(`${tipo} ${k} retirado · ${m.toFixed(1).replace('.',',')} min`)}
@@ -835,7 +850,7 @@ const BODY_OUTLINE=["M100.0,78.0C97.5,76.7 108.3,78.3 113.0,80.0C117.7,81.7 122.
 const ZT={SR:{es:'Sensor de SR',short:'SR',color:'#1e88e5',kind:'sensor',role:'sr'},
   LAC:{es:'Sensor de lactato',short:'Lactato',color:'#9b5de5',kind:'sensor',role:'sl'},
   IC:{es:'Parche IC',short:'IC',color:'#b07a63',kind:'patch',role:'ic'},
-  GRAV:{es:'Parche de gravimetría',short:'Gravimetría',color:'#ef4b55',kind:'patch',role:'pa'}};
+  GRAV:{es:'Parche de gravimetría',short:'Grav.',color:'#ef4b55',kind:'patch',role:'pa'}};
 const ZBASE=[  /* xr, y: centro de la zona del lado IZQUIERDO del sujeto en la vista de frente (mitad derecha del dibujo) */
   {k:'DEL',kind:'sensor',shape:'ell',w:10,h:17,xr:156,y:116,views:['front','back'],es:['Deltoides izquierdo','Deltoides derecho'],sh:['Deltoides izq.','Deltoides dcho.'],en:['Left deltoid','Right deltoid']},
   {k:'ARM',kind:'patch',shape:'rect',w:14,h:24,xr:164,y:154,views:['front','back'],es:['Brazo izquierdo (bajo el deltoides)','Brazo derecho (bajo el deltoides)'],sh:['Brazo izq.','Brazo dcho.'],en:['Left upper arm (below deltoid)','Right upper arm (below deltoid)']},
@@ -872,7 +887,8 @@ function zoneInfo(z){const v=bodyMap()[z];if(!v)return null;const T=ZT[v.type],d
     return {T,d,k,l1:`${v.type==='SR'?'SR':'Lactato S'}${v.type==='SR'?k+1:k+1}${x.code?' · '+x.code:''}`,
       l2:[zoneById(z).sh,sw?'sudor ✓':'',v.type==='SR'&&x.filled?'lleno':'',n1?'N1 ✗':''].filter(Boolean).join(' · ')}}
   const lbl=v.type==='GRAV'?GRAV:ICP,L=patchList(lbl).filter(p=>p.loc===z),on=L.find(p=>p.vivo);
-  return {T,d,l1:`${T.short}${on?' · P'+on.k+' en curso':L.length?' · '+L.length+' parche'+(L.length>1?'s':''):''}`,l2:zoneById(z).sh,on,L}}
+  const li=v.type==='GRAV'?gravLocs().indexOf(z):-1;
+  return {T,d,l1:`${T.short}${li>=0?' L'+(li+1):''}${on?' · P'+on.k+' en curso':L.length?' · '+L.length+' parche'+(L.length>1?'s':''):''}`,l2:zoneById(z).sh,on,L}}
 /* ---------- dibujo ---------- */
 const BM_VB={x:-196,y:-30,w:592,h:520};
 function bodySVG(view,o){o=o||{};const ed=!!o.edit,print=!!o.print,font='Arial,Helvetica,sans-serif';
@@ -899,7 +915,7 @@ function bodySVG(view,o){o=o||{};const ed=!!o.edit,print=!!o.print,font='Arial,H
   ['left','right'].forEach(sd=>{const L=pills.filter(p=>(sd==='left')===p.left).sort((a,b)=>a.y-b.y);let last=-1e9;
     L.forEach(p=>{p.py=Math.max(p.y,last+34);last=p.py});
     const over=L.length?Math.max(0,L.at(-1).py-440):0;L.forEach(p=>p.py-=over);
-    L.forEach(p=>{const w=Math.max(118,Math.min(180,Math.max(p.I.l1.length*6.4,p.I.l2.length*5.3)+22)),px=p.left?-10-w:210,ex=p.left?px+w:px,x0=p.x+(p.left?-(p.z.w+2):(p.z.w+2));
+    L.forEach(p=>{const w=Math.max(118,Math.min(180,Math.max(p.I.l1.length*6.9,p.I.l2.length*5.3)+22)),px=p.left?-10-w:210,ex=p.left?px+w:px,x0=p.x+(p.left?-(p.z.w+2):(p.z.w+2));
       s+=`<g class="bm-pill" data-zone="${p.z.id}" role="button" tabindex="${print?-1:0}">
         <path d="M${x0},${p.y} L${(x0+ex)/2},${p.y} L${ex},${p.py}" fill="none" stroke="${p.col}" stroke-width="1.4" opacity=".9"/>
         <rect class="pbg" x="${px}" y="${p.py-15}" width="${w}" height="30" rx="7" fill="${pill}" stroke="${p.col}" stroke-width="1.4"/>
@@ -945,13 +961,18 @@ function devPopHTML(z){const v=bodyMap()[z],T=ZT[v.type],d=devOf(v.type),Z=zoneB
       <div class="chips pop-chips">${evs.map(([e,i])=>`<button class="${chipCls(d,e)}" data-ev="${i}"${chipSty(d,e)}>${esc(e)}</button>`).join('')}</div>
       <div class="incs pop-incs"><span class="label">Incidencia</span>${[1,2,3].map(n=>`<button class="incb l${n}" data-inc="${n}" data-s="${k}" title="Nivel ${n} · ${INC_DESC[n]}">${n}</button>`).join('')}
         <span class="inclegend">1 = inservible · 2 = dudosa (se conserva) · 3 = neutra</span></div>${note}${foot}</article>`}
-  const lbl=v.type==='GRAV'?GRAV:ICP,L=patchList(lbl).filter(p=>p.loc===z),on=L.find(p=>p.vivo),nk=patchList(lbl).length+1;
-  return `<article class="lane pop-lane" data-id="${d.id}" style="--c:${T.color}">${head(T.es)}
+  const lbl=v.type==='GRAV'?GRAV:ICP,L=patchList(lbl).filter(p=>p.loc===z),on=L.find(p=>p.vivo),nk=L.length+1;
+  const GL=v.type==='GRAV'?gravLocs():[],li=GL.indexOf(z);
+  const locTxt=v.type!=='GRAV'?'':li===0?`<p class="pop-loc l1">Localización 1 del Excel · va a la base de datos de SR</p>`
+    :`<p class="pop-loc">Localización 2 del Excel · no va a la base de datos <button class="small ghost" data-act="gravl1">Hacer localización 1</button></p>`;
+  const auto=!L.length&&protoState().st==null?'<p class="pop-sub">El P1 empieza solo al pulsar «Protocol Start».</p>':'';
+  return `<article class="lane pop-lane" data-id="${d.id}" style="--c:${T.color}">${head(T.es)}${locTxt}${auto}
     <button class="patchbig${on?' on':''}" data-act="patch" data-lbl="${lbl}">${on?`■ Quitar parche P${on.k} · <span id="bmPatchT">${mmss((now()-on.t0)/1000)}</span>`:`▶ Poner parche P${nk}`}</button>
     ${L.length?`<table class="pop-pt"><thead><tr><th>Parche</th><th>Inicio (UTC)</th><th>Fin (UTC)</th><th>min</th></tr></thead><tbody>${L.map(p=>`<tr><td>P${p.k}</td><td class="mono">${hms(new Date(p.t0))}</td><td class="mono">${p.vivo?'en curso':hms(new Date(p.t1))}</td><td class="mono">${p.vivo?'—':((p.t1-p.t0)/60000).toFixed(1).replace('.',',')}</td></tr>`).join('')}</tbody></table>`:'<p class="pop-sub">Todavía no se ha puesto ningún parche en esta zona.</p>'}
     <div class="incs pop-incs"><span class="label">Incidencia</span><button class="incb l0" data-inc="0" title="Incidencia del parche">!</button></div>${note}${foot}</article>`}
 function setZone(z,type){const B=bodyMap(),T=ZT[type],prev=B[z];
   if(T.kind==='sensor'&&!(prev&&prev.type===type)&&placed(type).length>=2){toast(`Ya hay 2 ${type==='SR'?'sensores de SR':'sensores de lactato'}: el Excel tiene sitio para 2. Quita uno antes.`);return false}
+  if(type==='GRAV'&&!(prev&&prev.type===type)&&placed('GRAV').length>=2){toast('Ya hay 2 zonas de gravimetría: el Excel tiene sitio para 2 localizaciones. Quita una antes.');return false}
   B[z]={type,at:prev&&prev.type===type?prev.at:now()};syncSens();
   if(T.kind==='sensor'){const k=slotMap(type)[z],Z=zoneById(z);if((k===0)!==(Z.side==='L'))toast(`Hay dos sensores de ${type==='SR'?'SR':'lactato'} en el mismo lado: este se exporta como sensor ${k+1}.`)}
   return true}
@@ -968,6 +989,7 @@ function bmClick(e){const P=$('bmPop'),z=bmOpen;const a=e.target.closest('[data-
     case 'zedit':P.innerHTML=chooserHTML(z);placePop(document.querySelector(`#bmStage .zn[data-zone="${z}"]`));return;
     case 'zopen':openZone(z);return;
     case 'patch':logEvent(d,a.dataset.lbl,z);openZone(z);return;
+    case 'gravl1':S.gravL1=z;save();toast(`${zoneName(z)}: localización 1 (va a la base de datos)`);openZone(z);return;
     case 'note':{const i=$('n-'+d.id),txt=i.value.trim(),pe=pendInc[d.id]&&S.log.find(x=>x.id===pendInc[d.id]);
       if(pe){if(txt){pe.note=pe.note?pe.note+' · '+txt:txt;save();renderLog();toast('Descripción añadida a '+pe.label)}delete pendInc[d.id];i.value='';setPend(d,false);return}
       if(txt){addEntry(d.id,'Incidencia',zoneName(z)+' · '+txt,undefined,{loc:z});i.value='';toast('Incidencia anotada')}return}}}
@@ -1136,7 +1158,8 @@ function logInc(d,n,k,loc){const i=$('n-'+d.id);const txt=i?i.value.trim():'';
   if(!started(d.sw)){d.sw.start=now();renderSw(d)}
   let pz='';if(loc&&(roleOf(d)==='pa'||roleOf(d)==='ic')){const L=patchList(roleOf(d)==='pa'?GRAV:ICP).filter(p=>p.loc===loc),p=L.find(x=>x.vivo)||L.at(-1);if(p)pz=`${p.k}º parche${roleOf(d)==='pa'?' de gravimetría':' IC'}`}
   const note=[n?`Nivel ${n} · ${INC_DESC[n]}`:'',k!=null?sensTxt(d,k):'',pz,loc?zoneName(loc):'',txt].filter(Boolean).join(' · ');
-  addEntry(d.id,INC_LABEL[n]+(k!=null?` · S${k+1}`:''),note,undefined,loc?{loc}:undefined);const e=S.log.at(-1);
+  const l2=loc&&roleOf(d)==='pa'&&gravLocs().indexOf(loc)===1;
+  addEntry(d.id,(l2?'Loc 2 · ':'')+INC_LABEL[n]+(k!=null?` · S${k+1}`:''),note,undefined,loc?{loc}:undefined);const e=S.log.at(-1);
   if(txt){i.value='';delete pendInc[d.id];setPend(d,false);toast(`${INC_LABEL[n]} registrada`)}
   else{pendInc[d.id]=e.id;setPend(d,true);toast(`${INC_LABEL[n]} registrada · escribe qué ha pasado y pulsa Enter`)}}
 $('lanes').onclick=e=>{
@@ -1657,28 +1680,54 @@ function hojasExtra(wb){
   /* 5 · Heart Rate */
   {const T=segundos(periodo(PARAM.hr));sheet('Heart Rate',[{h:'Time (UTC)',vals:T,fmt:'hh:mm:ss',w:13},{h:'Heart rate (bpm)',input:true,len:T.length||1,w:14},{h:'Stage',vals:phase(T),w:22,left:true}])}
 
-  /* 6 · Gravimetry Patches (+ columna «Location»: zona del mapa corporal) · 6b · IC Patches (misma hoja, sin peso; no va a la base de datos ni a gráficas) */
-  function patchSheet(name,lbl,peso){const GP=patchList(lbl);
-   const wg=sheet(name,Array.from({length:GRAV_MAX},(_,i)=>({h:`Time Patch ${i+1} (UTC)`,vals:GP[i]?segundos(GP[i]):[],fmt:'hh:mm:ss',w:14})));
-   wg.getColumn(GRAV_MAX+1).width=3;const sc=GRAV_MAX+2;const L=c=>String.fromCharCode(64+c);
-   ['Patch','Start (UTC)','End (UTC)','Exposure (min)','Protocol stage (start → end)','Location'].forEach((h,j)=>{const x=wg.getCell(1,sc+j);x.value=h;HEAD(x);wg.getColumn(sc+j).width=j===4?40:j===5?30:j?14:16});
-   for(let i=0;i<GRAV_MAX;i++){const r=i+2,p=GP[i];
-     const c0=wg.getCell(r,sc);c0.value=`Exposure patch ${i+1}`;c0.font=F({bold:true});c0.border=BOX;
-     const c1=wg.getCell(r,sc+1),c2=wg.getCell(r,sc+2),c3=wg.getCell(r,sc+3);[c1,c2,c3].forEach(x=>{x.border=BOX;x.alignment={horizontal:'center'};x.font=F()});
-     const c4=wg.getCell(r,sc+4);c4.border=BOX;c4.font=F();c4.alignment={horizontal:'left'};
-     const c5=wg.getCell(r,sc+5);c5.border=BOX;c5.font=F();c5.alignment={horizontal:'left'};if(p&&p.loc)c5.value=zoneEn(p.loc);
-     if(p){const a=stageTxt(SM.at(p.t0+500)),b=stageTxt(SM.at(p.t1-500));c4.value=a===b?a:`${a} → ${b}`}
-     if(p){c1.value=sec(p.t0);c2.value=sec(p.t1);c1.numFmt=c2.numFmt='hh:mm:ss';
-       c3.value={formula:`(${L(sc+2)}${r}-${L(sc+1)}${r})*1440`,result:(Math.floor(p.t1/1000)-Math.floor(p.t0/1000))/60};c3.numFmt='0.00';
-       if(p.abierto){c3.font=F({color:{argb:'FFB42318'}});c3.note='Sin pulsar el fin del parche: cerrado en Fin sesión o en el último evento'}}
-     else{c3.value='—';c3.font=F({color:{argb:argb(XS.label)}})}}
-   if(GP.length>GRAV_MAX){const x=wg.getCell(GRAV_MAX+2,sc);x.value=`Hay ${GP.length} parches: solo caben ${GRAV_MAX}; el resto está en la hoja Registro.`;x.font=F({italic:true,size:9,color:{argb:'FFB42318'}})}
-   if(peso){const bw=wg.getCell(14,sc);bw.value='BODY WEIGHT (sujeto)';bw.font=F({bold:true});
-   [['Body weight PRE (kg)',S.weight],['Body weight POST (kg)',S.weightPost]].forEach(([l,v],i)=>{const a=wg.getCell(15+i,sc),b=wg.getCell(15+i,sc+1);a.value=l;a.font=F({bold:true});a.border=b.border=BOX;
-     b.alignment={horizontal:'center'};if(v){b.value=+v;b.numFmt='0.0#';b.font=F()}else{b.fill=INFILL;b.font=F({color:{argb:argb(XS.inInk)}})}})}
-   else{const x=wg.getCell(14,sc);x.value='Parches IC: independientes; no van a la base de datos de sweat rate ni a ninguna gráfica.';x.font=F({italic:true,size:9,color:{argb:argb(XS.label)}})}
-   return wg}
-  patchSheet('Gravimetry Patches',GRAV,true);
+  /* 6 · Gravimetry Patches: dos localizaciones (10 parches cada una). Solo la localización 1 va a la base de datos de SR:
+     su tabla es la única con cabecera «Patch» y filas «Exposure patch n», que es lo que lee COE_Multigráfica.
+     «Falcon PRE / POST (mg)»: pesos del falcon de cada parche, para rellenar a mano.
+     IC Patches (al final del libro): 10 parches en cada una de las 8 zonas de parche, con lactato, cloruro, sodio y potasio. */
+  const CL=n=>{let t='';while(n>0){const m=(n-1)%26;t=String.fromCharCode(65+m)+t;n=Math.floor((n-1)/26)}return t};
+  const PZ=ZONES.filter(z=>z.kind==='patch').map(z=>z.id);
+  function gapCol(ws,c){ws.getColumn(c).width=3;const h=ws.getCell(1,c);h.style={};h.value=null}
+  /* tabla de una localización: título, cabecera y 10 filas */
+  function patchBlock(ws,r0,sc,o){const P=o.P,extra=o.extra;
+    const t=ws.getCell(r0,sc);t.value=o.title;t.font=F({bold:true,size:11,color:{argb:o.l1?'FF1E6B3A':argb(XS.label)}});
+    const H=[o.first,'Start (UTC)','End (UTC)','Exposure (min)',...extra.map(e=>e[0]),'Protocol stage (start → end)','Location'];
+    H.forEach((h,j)=>{const x=ws.getCell(r0+1,sc+j);x.value=h;HEAD(x)});
+    for(let i=0;i<GRAV_MAX;i++){const r=r0+2+i,p=P[i];
+      const c0=ws.getCell(r,sc);c0.value=`${o.rowLbl}${i+1}`;c0.font=F({bold:true});c0.border=BOX;
+      const c1=ws.getCell(r,sc+1),c2=ws.getCell(r,sc+2),c3=ws.getCell(r,sc+3);[c1,c2,c3].forEach(x=>{x.border=BOX;x.alignment={horizontal:'center'};x.font=F()});
+      extra.forEach((e,j)=>{const x=ws.getCell(r,sc+4+j);x.border=BOX;x.alignment={horizontal:'center'};x.numFmt=e[1];
+        if(p){x.fill=INFILL;x.font=F({color:{argb:argb(XS.inInk)}})}else x.font=F()});
+      const js=sc+4+extra.length,c4=ws.getCell(r,js),c5=ws.getCell(r,js+1);[c4,c5].forEach(x=>{x.border=BOX;x.font=F();x.alignment={horizontal:'left'}});
+      if(p){c5.value=zoneEn(p.loc);const a=stageTxt(SM.at(p.t0+500)),b=stageTxt(SM.at(p.t1-500));c4.value=a===b?a:`${a} → ${b}`;
+        c1.value=sec(p.t0);c2.value=sec(p.t1);c1.numFmt=c2.numFmt='hh:mm:ss';
+        c3.value={formula:`(${CL(sc+2)}${r}-${CL(sc+1)}${r})*1440`,result:(Math.floor(p.t1/1000)-Math.floor(p.t0/1000))/60};c3.numFmt='0.00';
+        if(p.abierto){c3.font=F({color:{argb:'FFB42318'}});c3.note='Sin pulsar el fin del parche: cerrado en Fin sesión o en el último evento'}}
+      else{c3.value='—';c3.font=F({color:{argb:argb(XS.label)}})}}
+    if(P.length>GRAV_MAX){const x=ws.getCell(r0+2+GRAV_MAX,sc);x.value=`Hay ${P.length} parches en esta zona: solo caben ${GRAV_MAX}; el resto está en la hoja Registro.`;x.font=F({italic:true,size:9,color:{argb:'FFB42318'}})}
+    return H.length}
+  const byLoc=(lbl,z)=>patchList(lbl).filter(p=>p.loc===z);
+  {const GL=gravLocs().slice(0,2),cols=[];
+   [0,1].forEach(g=>{const P=GL[g]?byLoc(GRAV,GL[g]):[];
+     for(let i=0;i<GRAV_MAX;i++)cols.push({h:`Loc ${g+1} · Time Patch ${i+1} (UTC)`,vals:P[i]?segundos(P[i]):[],fmt:'hh:mm:ss',w:14});cols.push({h:'',w:3})});
+   const wg=sheet('Gravimetry Patches',cols);gapCol(wg,GRAV_MAX+1);gapCol(wg,2*GRAV_MAX+2);
+   const sc=2*GRAV_MAX+3,EX=[['Falcon PRE (mg)','0.0#'],['Falcon POST (mg)','0.0#']];
+   const W=[16,12,12,13,14,14,40,32];W.forEach((w,j)=>wg.getColumn(sc+j).width=w);
+   const nm=z=>z?`${zoneEn(z)} · ${zoneName(z)}`:'sin parches';
+   patchBlock(wg,1,sc,{P:GL[0]?byLoc(GRAV,GL[0]):[],extra:EX,first:'Patch',rowLbl:'Exposure patch ',l1:true,title:`LOCATION 1 · ${nm(GL[0])} · se vuelca a la base de datos de SR`});
+   patchBlock(wg,14,sc,{P:GL[1]?byLoc(GRAV,GL[1]):[],extra:EX,first:'Patch (location 2)',rowLbl:'Loc 2 · patch ',title:`LOCATION 2 · ${nm(GL[1])} · no se vuelca a la base de datos`});
+   const bw=wg.getCell(27,sc);bw.value='BODY WEIGHT (sujeto)';bw.font=F({bold:true});
+   [['Body weight PRE (kg)',S.weight],['Body weight POST (kg)',S.weightPost]].forEach(([l,v],i)=>{const a=wg.getCell(28+i,sc),b=wg.getCell(28+i,sc+1);a.value=l;a.font=F({bold:true});a.border=b.border=BOX;
+     b.alignment={horizontal:'center'};if(v){b.value=+v;b.numFmt='0.0#';b.font=F()}else{b.fill=INFILL;b.font=F({color:{argb:argb(XS.inInk)}})}});
+   const n=wg.getCell(31,sc);n.value='Localización 1 = la que se vuelca a la base de datos de SR (en el cronómetro, «Hacer localización 1» en el parche). Cada localización numera sus parches desde P1. Falcon PRE / POST: pesos del falcon de cada parche, a mano.';
+   n.font=F({italic:true,size:9,color:{argb:argb(XS.label)}});wg.mergeCells(31,sc,31,sc+7);n.alignment={wrapText:true,vertical:'top'};wg.getRow(31).height=30}
+  function icSheet(){const cols=[];
+    PZ.forEach(z=>{const P=byLoc(ICP,z),Z=zoneById(z);for(let i=0;i<GRAV_MAX;i++)cols.push({h:`${Z.en} · Patch ${i+1} (UTC)`,vals:P[i]?segundos(P[i]):[],fmt:'hh:mm:ss',w:14});cols.push({h:'',w:3})});
+    const wi=sheet('IC Patches',cols);PZ.forEach((z,k)=>gapCol(wi,(k+1)*(GRAV_MAX+1)));
+    const sc=PZ.length*(GRAV_MAX+1)+1,EX=[['Lactate (mM)','0.00'],['Chloride (mM)','0.00'],['Sodium (mM)','0.00'],['Potassium (mM)','0.00']];
+    const W=[16,12,12,13,13,13,13,13,40,32];W.forEach((w,j)=>wi.getColumn(sc+j).width=w);
+    PZ.forEach((z,k)=>patchBlock(wi,1+k*13,sc,{P:byLoc(ICP,z),extra:EX,first:'Patch',rowLbl:'Exposure patch ',title:`${zoneEn(z)} · ${zoneName(z)}`}));
+    const n=wi.getCell(1+PZ.length*13,sc);n.value='Parches IC: no van a la base de datos de SR ni a ninguna gráfica. Cada zona numera sus parches desde P1. Lactato y cloruro: del área de pico del cromatograma; sodio y potasio, en mM (por confirmar).';
+    n.font=F({italic:true,size:9,color:{argb:argb(XS.label)}});wi.mergeCells(1+PZ.length*13,sc,1+PZ.length*13,sc+9);n.alignment={wrapText:true,vertical:'top'};wi.getRow(1+PZ.length*13).height=30}
 
   /* 7 · Gas Analyzer (para volcar el raw data del analizador; variables del diccionario) */
   {const GV=[['t_AG','s'],['VO2','L·min⁻¹'],['VCO2','L·min⁻¹'],['RER','—'],['VE','L·min⁻¹'],['VE_VO2','—'],['VE_VCO2','—'],['VO2_kg','mL·min⁻¹·kg⁻¹'],['PETO2','mmHg'],['PETCO2','mmHg'],['RF','resp·min⁻¹'],['VTID','L'],['EE','kcal·h⁻¹'],[null],['t_CHO','s'],['CHO','g·h⁻¹'],['t_FAT','s'],['FAT','g·h⁻¹']];
@@ -1707,7 +1756,7 @@ function hojasExtra(wb){
 }
   /* hojas que van AL FINAL del libro (detrás de COE_MD), para no mover nada de lo que lee COE_Multigráfica */
   return {fin(png){
-    patchSheet('IC Patches',ICP,false);
+    icSheet();
     /* «Body Map»: qué hay en cada zona del cuerpo (solo informativa: ningún código la lee) */
     const ws=wb.addWorksheet('Body Map',{views:[{showGridLines:false,state:'frozen',ySplit:1}]});
     const H=['Element','Nº in Excel','Device code','Anatomical location','Zona anatómica','View','Side','Patches (UTC)'],W=[24,12,16,30,34,14,8,46];
